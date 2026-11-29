@@ -507,6 +507,7 @@ function initGame() {
   const canvas = $("#game-canvas");
   const overlay = $("#game-overlay");
   const message = $("#game-message");
+  const letter = $("#game-letter");
   const startButton = $("#game-start");
   const scoreLabel = $("#game-score");
   const timeLabel = $("#game-time");
@@ -678,6 +679,9 @@ function initGame() {
     for (let i = 0; i < 5; i += 1) spawnHeart(true);
     updateHud();
 
+    if (letter) letter.hidden = true;
+    overlay.classList.remove("is-end");
+    overlay.scrollTop = 0;
     overlay.hidden = true;
     game.rafId = requestAnimationFrame(frame);
   }
@@ -693,8 +697,21 @@ function initGame() {
         ? "No hearts this time — they still love you, I promise."
         : `You caught ${game.score} ${game.score === 1 ? "heart" : "hearts"}! 💜`;
     startButton.textContent = "Play again";
+
+    // The monthsary letter appears with the round result and scrolls inside the panel.
+    if (letter) {
+      letter.hidden = false;
+      overlay.classList.add("is-end");
+    }
+
     overlay.hidden = false;
-    startButton.focus();
+    overlay.scrollTop = 0;
+
+    if (letter) {
+      letter.focus({ preventScroll: true });
+    } else {
+      startButton.focus();
+    }
   }
 
   canvas.addEventListener("pointerdown", (event) => {
