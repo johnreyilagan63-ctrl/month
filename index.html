@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Our Little Universe — Happy 6 Monthsary, My Love</title>
+  <meta name="description" content="A little anniversary gift made with love." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Soft moving aurora light behind the glass -->
+  <div class="aurora" aria-hidden="true">
+    <span class="blob blob-violet"></span>
+    <span class="blob blob-fuchsia"></span>
+    <span class="blob blob-aqua"></span>
+  </div>
+
+  <!-- Floating hearts & stars, filled in by script.js -->
+  <div class="sky" id="sky" aria-hidden="true"></div>
+
+  <header class="hero" id="home">
+    <p class="eyebrow">To My Love</p>
+    <h1>Our Little Universe</h1>
+    <p class="greeting">Happy 6 Monthsary!</p>
+    <p class="subtitle">A tiny corner of the internet, made just for you.</p>
+
+    <nav class="nav" aria-label="Sections">
+      <a href="#open-when">Open When…</a>
+      <a href="#quiz">Our Quiz</a>
+      <a href="#gift">Surprise</a>
+      <a href="#counter">Our Time</a>
+      <a href="#game">Catch Hearts</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ============ OPEN WHEN ============ -->
+    <section class="section" id="open-when">
+      <h2>Open When…</h2>
+      <p class="section-lead">Pick the one that matches how you feel right now.</p>
+      <div class="cards" id="open-when-cards"></div>
+    </section>
+
+    <!-- ============ QUIZ ============ -->
+    <section class="section" id="quiz">
+      <h2>How Well Do You Remember Us?</h2>
+      <p class="section-lead">Five little questions about our story. No pressure 💜</p>
+
+      <div class="card quiz">
+        <div id="quiz-body">
+          <div class="quiz-meta">
+            <span id="quiz-progress">Question 1 of 5</span>
+            <span id="quiz-score">Score 0</span>
+          </div>
+          <h3 class="quiz-question" id="quiz-question">Loading…</h3>
+          <div class="quiz-options" id="quiz-options"></div>
+          <p class="quiz-feedback" id="quiz-feedback" role="status" aria-live="polite"></p>
+          <button class="btn" id="quiz-next" type="button" hidden>Next</button>
+        </div>
+
+        <div id="quiz-result" hidden>
+          <p class="quiz-result-score" id="quiz-final-score">0 / 5</p>
+          <p class="quiz-result-message" id="quiz-result-message"></p>
+          <p class="quiz-best" id="quiz-best"></p>
+          <button class="btn" id="quiz-restart" type="button">Play again</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SURPRISE GIFT ============ -->
+    <section class="section" id="gift">
+      <h2>A Little Surprise</h2>
+      <p class="section-lead">Tap the box. I promise it's worth it.</p>
+
+      <div class="gift-wrap">
+        <button class="gift-box" id="gift-box" type="button" aria-expanded="false" aria-controls="gift-reveal">
+          <span class="gift-lid" aria-hidden="true"></span>
+          <span class="gift-body" aria-hidden="true">
+            <span class="gift-ribbon"></span>
+            <span class="gift-bow"></span>
+          </span>
+          <span class="sr-only">Open the surprise gift</span>
+        </button>
+
+        <div class="gift-reveal" id="gift-reveal" hidden>
+          <p class="gift-message" id="gift-message"></p>
+          <div class="gift-media" id="gift-media"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ LOVE COUNTER ============ -->
+    <section class="section" id="counter">
+      <h2>Our Time Together</h2>
+      <p class="section-lead">Every second with you counts.</p>
+
+      <div class="counter" id="counter">
+        <div class="unit"><span class="unit-value" id="count-days">0</span><span class="unit-label">days</span></div>
+        <div class="unit"><span class="unit-value" id="count-hours">00</span><span class="unit-label">hours</span></div>
+        <div class="unit"><span class="unit-value" id="count-minutes">00</span><span class="unit-label">minutes</span></div>
+        <div class="unit"><span class="unit-value" id="count-seconds">00</span><span class="unit-label">seconds</span></div>
+      </div>
+      <p class="counter-note" id="counter-note"></p>
+    </section>
+
+    <!-- ============ CATCH HEARTS ============ -->
+    <section class="section" id="game">
+      <h2>Catch My Hearts</h2>
+      <p class="section-lead">Tap the hearts before they float away. You have 30 seconds!</p>
+
+      <div class="game-panel">
+        <div class="game-hud">
+          <span id="game-score">0 pts</span>
+          <span id="game-time">30s</span>
+        </div>
+        <canvas id="game-canvas" aria-label="Heart catching game area"></canvas>
+        <div class="game-overlay" id="game-overlay">
+          <p id="game-message">Ready when you are.</p>
+          <button class="btn" id="game-start" type="button">Start game</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ MUSIC ============ -->
+  <footer class="footer">
+    <div class="music-card">
+      <div class="music-info">
+        <span class="music-icon" aria-hidden="true">♪</span>
+        <div>
+          <p class="music-title" id="music-title">Our Song</p>
+          <p class="music-status" id="music-status">Press play when you're ready.</p>
+        </div>
+      </div>
+      <button class="btn btn-music" id="music-toggle" type="button" aria-pressed="false">
+        <span id="music-toggle-label">Play</span>
+      </button>
+    </div>
+    <p class="music-tip">Trouble playing? <a class="music-link" href="https://youtu.be/ByfFurjQDb0" target="_blank" rel="noopener noreferrer">Open it on YouTube ↗</a></p>
+    <p class="footer-note">Made with love, for My Love. Happy 6 Monthsary 💜</p>
+  </footer>
+
+  <!-- Plays assets/our-song.mp3 in the page; YouTube is only the fallback -->
+  <audio id="song" loop preload="none"></audio>
+  <div class="yt-host" aria-hidden="true">
+    <div id="yt-player"></div>
+  </div>
+
+  <!-- ============ OPEN WHEN MODAL ============ -->
+  <div class="modal" id="note-modal" role="dialog" aria-modal="true" aria-labelledby="note-title" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card">
+      <button class="modal-x" type="button" data-close aria-label="Close this note">×</button>
+      <span class="modal-emoji" id="note-emoji" aria-hidden="true"></span>
+      <h3 class="modal-title" id="note-title"></h3>
+      <div class="modal-media" id="note-media" hidden></div>
+      <p class="modal-body" id="note-body"></p>
+      <button class="btn" id="note-close" type="button">Close</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

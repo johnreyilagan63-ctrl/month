@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: our-little-universe
+    runtime: static
+    # Plain HTML/CSS/JS — nothing to build, so the repo root is the site.
+    buildCommand: ""
+    staticPublishPath: .
+    pullRequestPreviewsEnabled: true
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: SAMEORIGIN
+      - path: /*.css
+        name: Cache-Control
+        value: public, max-age=3600
+      - path: /*.js
+        name: Cache-Control
+        value: public, max-age=3600
