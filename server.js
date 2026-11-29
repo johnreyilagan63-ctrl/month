@@ -76,19 +76,60 @@ const server = http.createServer((req, res) => {
     }
 
     const type = TYPES[path.extname(filePath).toLowerCase()] || "application/octet-stream";
-    res.writeHead(200, {
+    const size = stats.size;
+    const headers = {
       "Content-Type": type,
-      "Content-Length": stats.size,
       "Cache-Control": "public, max-age=3600",
       "Accept-Ranges": "bytes",
-    });
+    };
 
-    if (req.method === "HEAD") {
+    // Browsers ask for byte ranges when playing audio and when seeking in it,
+    // so honour them instead of sending the whole file every time.
+    let start = 0;
+    let end = size - 1;
+    let status = 200;
+
+    if (req.headers.range) {
+      const match = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range.trim());
+      const from = match ? match[1] : null;
+      const to = match ? match[2] : null;
+      let valid = Boolean(match) && !(from === "" && to === "");
+
+      if (valid) {
+        if (from === "") {
+          // Suffix range: the last N bytes.
+          const wanted = Number(to);
+          valid = wanted > 0;
+          start = Math.max(0, size - wanted);
+          end = size - 1;
+        } else {
+          start = Number(from);
+          end = to === "" ? size - 1 : Math.min(Number(to), size - 1);
+        }
+      }
+
+      if (!valid || Number.isNaN(start) || Number.isNaN(end) || start > end || start >= size) {
+        send(res, 416, "Range Not Satisfiable", {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Accept-Ranges": "bytes",
+          "Content-Range": `bytes */${size}`,
+        });
+        return;
+      }
+
+      status = 206;
+      headers["Content-Range"] = `bytes ${start}-${end}/${size}`;
+    }
+
+    headers["Content-Length"] = size === 0 ? 0 : end - start + 1;
+    res.writeHead(status, headers);
+
+    if (req.method === "HEAD" || size === 0) {
       res.end();
       return;
     }
 
-    fs.createReadStream(filePath)
+    fs.createReadStream(filePath, { start, end })
       .on("error", () => res.destroy())
       .pipe(res);
   });
