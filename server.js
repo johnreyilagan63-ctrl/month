@@ -44,6 +44,39 @@ function resolveFile(urlPath) {
   return filePath;
 }
 
+// Version the stylesheet and script with their modified time, so a redeploy is
+// picked up straight away instead of a browser's hour-old cached copy.
+const assetVersion = (() => {
+  try {
+    return String(
+      Math.max(
+        fs.statSync(path.join(ROOT, "styles.css")).mtimeMs,
+        fs.statSync(path.join(ROOT, "script.js")).mtimeMs
+      )
+    ).replace(/\D/g, "");
+  } catch (error) {
+    return "1";
+  }
+})();
+
+function serveHtml(req, res, filePath) {
+  fs.readFile(filePath, "utf8", (readError, html) => {
+    if (readError) {
+      send(res, 404, "Not found", { "Content-Type": "text/plain; charset=utf-8" });
+      return;
+    }
+
+    const body = html
+      .replace('href="styles.css"', `href="styles.css?v=${assetVersion}"`)
+      .replace('src="script.js"', `src="script.js?v=${assetVersion}"`);
+
+    send(res, 200, req.method === "HEAD" ? "" : body, {
+      "Content-Type": TYPES[".html"],
+      "Cache-Control": "no-cache",
+    });
+  });
+}
+
 const server = http.createServer((req, res) => {
   if (req.method !== "GET" && req.method !== "HEAD") {
     send(res, 405, "Method Not Allowed", { "Content-Type": "text/plain; charset=utf-8" });
@@ -63,23 +96,28 @@ const server = http.createServer((req, res) => {
   fs.stat(filePath, (statError, stats) => {
     if (statError || !stats.isFile()) {
       // Single page: send people back to the site instead of a dead end.
-      fs.readFile(path.join(ROOT, "index.html"), (readError, html) => {
-        if (readError) {
-          send(res, 404, "Not found", { "Content-Type": "text/plain; charset=utf-8" });
-          return;
-        }
-        send(res, 200, req.method === "HEAD" ? "" : html, {
-          "Content-Type": TYPES[".html"],
-        });
-      });
+      serveHtml(req, res, path.join(ROOT, "index.html"));
       return;
     }
 
     const type = TYPES[path.extname(filePath).toLowerCase()] || "application/octet-stream";
+    if (type === TYPES[".html"]) {
+      serveHtml(req, res, filePath);
+      return;
+    }
+
     const size = stats.size;
+    const media = [
+      ".mp3", ".wav", ".mp4", ".gif", ".png", ".jpg", ".jpeg", ".webp", ".svg", ".ico",
+    ].includes(path.extname(filePath).toLowerCase());
+    const versioned = [".js", ".css"].includes(path.extname(filePath).toLowerCase());
     const headers = {
       "Content-Type": type,
-      "Cache-Control": "public, max-age=3600",
+      "Cache-Control": media
+        ? "public, max-age=604800"
+        : versioned
+          ? "public, max-age=31536000, immutable"
+          : "no-cache",
       "Accept-Ranges": "bytes",
     };
 

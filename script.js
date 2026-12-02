@@ -746,8 +746,30 @@ function initGame() {
     if (!game.running) resizeCanvas();
   });
 
-  resizeCanvas();
-  drawBackground();
+  // Only the song autoplays: the round always waits for her tap, including
+  // when the browser restores the page from its back/forward cache.
+  const resetToIdle = () => {
+    game.running = false;
+    cancelAnimationFrame(game.rafId);
+    game.hearts = [];
+    game.score = 0;
+    game.timeLeft = ROUND_SECONDS;
+    game.lastFrame = 0;
+    updateHud();
+    drawBackground();
+    overlay.hidden = false;
+    overlay.classList.remove("is-end");
+    message.textContent = "Ready when you are.";
+    if (panel) panel.classList.remove("is-ended");
+    if (letter) letter.hidden = true;
+    startButton.textContent = "Start game";
+  };
+
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) resetToIdle();
+  });
+
+  resetToIdle();
 }
 
 /* ============================================================
