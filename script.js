@@ -505,6 +505,7 @@ function initCounter() {
 
 function initGame() {
   const canvas = $("#game-canvas");
+  const panel = document.querySelector(".game-panel");
   const overlay = $("#game-overlay");
   const message = $("#game-message");
   const letter = $("#game-letter");
@@ -681,6 +682,7 @@ function initGame() {
 
     if (letter) letter.hidden = true;
     overlay.classList.remove("is-end");
+    if (panel) panel.classList.remove("is-ended");
     overlay.scrollTop = 0;
     overlay.hidden = true;
     game.rafId = requestAnimationFrame(frame);
@@ -703,6 +705,7 @@ function initGame() {
       letter.hidden = false;
       overlay.classList.add("is-end");
     }
+    if (panel) panel.classList.add("is-ended");
 
     overlay.hidden = false;
     overlay.scrollTop = 0;
@@ -892,6 +895,7 @@ function initMusic() {
 
   button.addEventListener("click", async () => {
     if (busy) return;
+    if (Date.now() - justUnlockedAt < 600) return; // that same click turned the sound on
 
     if (mode === "file") {
       if (!audio) return;
@@ -935,6 +939,58 @@ function initMusic() {
 
     status.textContent = missingMessage;
   });
+
+  /* Try to start the song the moment the page opens. Browsers only allow
+     autoplay with sound after a real visit to the site, so when that is
+     blocked we start muted and turn the volume up on the first tap, scroll
+     or key press anywhere on the page. */
+  let awaitingUnmute = false;
+  let justUnlockedAt = 0;
+  const gestures = ["pointerdown", "keydown", "touchstart", "wheel", "scroll"];
+
+  const unlockAudio = () => {
+    if (!awaitingUnmute) return;
+    awaitingUnmute = false;
+    justUnlockedAt = Date.now();
+    audio.muted = false;
+    audio.volume = 0.6;
+    status.textContent = "Now playing… ♪";
+    gestures.forEach((type) => window.removeEventListener(type, unlockAudio, true));
+  };
+
+  const waitForGesture = () => {
+    awaitingUnmute = true;
+    status.textContent = "Tap anywhere to turn the music up ♪";
+    gestures.forEach((type) =>
+      window.addEventListener(type, unlockAudio, { capture: true, passive: true })
+    );
+  };
+
+  const autoplay = async () => {
+    if (!audio || !CONFIG.music.src) return;
+
+    audio.src = CONFIG.music.src;
+    audio.volume = 0.6;
+
+    try {
+      await audio.play();
+      mode = "file";
+      return;
+    } catch (error) {
+      /* blocked by the browser — fall back to a muted start */
+    }
+
+    try {
+      audio.muted = true;
+      await audio.play();
+      mode = "file";
+      waitForGesture();
+    } catch (error) {
+      audio.muted = false;
+    }
+  };
+
+  autoplay();
 }
 
 /* ============================================================
